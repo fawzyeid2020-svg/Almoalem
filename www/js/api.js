@@ -59,6 +59,7 @@ async function parse(res) {
   const data = ct.includes('json') ? await res.json().catch(() => ({})) : null;
   if (res.status === 503 && data?.error === 'offline') throw new ApiError(t('لا يوجد اتصال بالإنترنت'), 0, data);
   if (res.status === 401) { onUnauthorized(); throw new ApiError(t('انتهت الجلسة، سجّل الدخول مرة أخرى'), 401, data); }
+  if (res.status === 402) window.dispatchEvent(new CustomEvent('license-blocked', { detail: data?.license }));
   if (!res.ok) throw new ApiError(t(data?.error || 'حدث خطأ غير متوقع'), res.status, data);
   return data;
 }

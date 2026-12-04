@@ -21,7 +21,11 @@ const SERVER_AR = {
   'invalid fee': 'قيمة اشتراك غير صالحة', 'invalid range': 'فترة غير صالحة', 'choose students or a group': 'اختر طلابًا أو مجموعة', 'student_ids is required': 'اختر طالبًا واحدًا على الأقل',
   'body is required': 'نص الرسالة مطلوب', 'too many students': 'عدد الطلاب كبير جدًا', 'file type not allowed': 'نوع الملف غير مسموح', 'empty file': 'الملف فارغ',
   'file too large': 'الملف كبير جدًا', 'invalid backup file': 'ملف النسخة الاحتياطية غير صالح', 'invalid photo': 'صورة غير صالحة', 'invalid JSON': 'بيانات غير صالحة',
-  'server error': 'حدث خطأ في الخادم', 'forbidden': 'غير مسموح', 'unauthorized': 'سجّل الدخول أولًا', 'invalid date': 'تاريخ غير صالح', 'offline': 'لا يوجد اتصال بالإنترنت',
+  'server error': 'حدث خطأ في الخادم',
+  'subscription expired': 'انتهى الاشتراك – يمكنك عرض بياناتك فقط. فعّل الاشتراك من الإعدادات ← الاشتراك',
+  'invalid activation code': 'كود التفعيل غير صحيح', 'this code is for another device': 'هذا الكود لجهاز آخر', 'this code has expired': 'هذا الكود منتهي',
+  'current subscription is longer than this code': 'اشتراكك الحالي أطول من مدة هذا الكود', 'email and phone do not match': 'البريد ورقم الهاتف غير مطابقين للحساب',
+  'password must be at least 4 characters': 'كلمة المرور يجب ألا تقل عن 4 أحرف', 'forbidden': 'غير مسموح', 'unauthorized': 'سجّل الدخول أولًا', 'invalid date': 'تاريخ غير صالح', 'offline': 'لا يوجد اتصال بالإنترنت',
 };
 function serverAr(s) {
   if (SERVER_AR[s]) return SERVER_AR[s];

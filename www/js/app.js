@@ -126,6 +126,7 @@ function shell() {
         <a class="iconbtn" href="#/search" aria-label="${t('بحث')}">${ic('search')}</a>
         <a class="iconbtn" href="#/notifications" aria-label="${t('الإشعارات')}">${ic('bell')}<span class="dot hidden" id="notifDot"></span></a>
       </header>
+      <div id="licBanner"></div>
       <main class="content" id="view"></main>
     </div>
     <nav class="bottomnav">${BOTTOM.map(([p, i, l]) => html`<a href="#/${p}" data-p="${p}">${ic(i)}<span>${t(l)}</span></a>`)}<a href="#" id="moreBtn">${ic('more')}<span>${t('المزيد')}</span></a></nav>
@@ -141,7 +142,23 @@ function shell() {
   $('#nav').onclick = () => toggle(false);
   if (window.innerWidth > 900) $('#menuBtn').classList.add('hidden');
   refreshBadges();
+  refreshLicense();
 }
+
+// Subscription banner (phone app): trial days left, or expired → view-only.
+export async function refreshLicense() {
+  if (!LOCAL) return;
+  const box = $('#licBanner'); if (!box) return;
+  let s; try { s = await get('/api/license'); } catch { return; }
+  state.license = s;
+  const link = html`<a class="btn sm" href="#/settings/subscription">${t('تفعيل الاشتراك')}</a>`;
+  if (s.state === 'trial') box.innerHTML = html`<div class="banner info" style="margin:10px 18px 0">${ic('clock')} ${t('فترة تجريبية مجانية – باقي {d} يوم', { d: s.days_left })} ${link}</div>`;
+  else if (s.state === 'active' && s.days_left <= 7) box.innerHTML = html`<div class="banner warn" style="margin:10px 18px 0">${ic('clock')} ${t('اشتراكك ينتهي خلال {d} يوم', { d: s.days_left })} ${link}</div>`;
+  else if (s.state === 'expired') box.innerHTML = html`<div class="banner err" style="margin:10px 18px 0">${ic('alert')} ${t('انتهى الاشتراك. بياناتك محفوظة ويمكنك عرضها وتصديرها، لكن الإضافة والتعديل متوقفان حتى التجديد.')} ${link}</div>`;
+  else if (s.state === 'clock') box.innerHTML = html`<div class="banner err" style="margin:10px 18px 0">${ic('alert')} ${t('تاريخ الهاتف غير صحيح. اضبط التاريخ والوقت تلقائيًا من إعدادات الهاتف.')}</div>`;
+  else box.innerHTML = '';
+}
+window.addEventListener('license-blocked', () => refreshLicense());
 
 export async function refreshBadges() {
   try {

@@ -7,15 +7,46 @@ import { reload, applyPrefs, logout, canInstall, install, go } from '../app.js';
 import { askPermission, refreshReminders } from '../reminders.js';
 import { LOCAL, NATIVE, saveFile } from '../platform.js';
 
-const TABS = [['profile', 'الملف الشخصي'], ['setup', 'الإعداد السريع'], ['reminders', 'التنبيهات والتذكير'], ['prefs', 'اللغة والمظهر'], ['security', 'الأمان'], ['data', 'البيانات والنسخ الاحتياطي'], ['archive', 'الأرشيف'], ['about', 'حول التطبيق']];
+const TABS_ALL = [['profile', 'الملف الشخصي'], ['setup', 'الإعداد السريع'], ['reminders', 'التنبيهات والتذكير'], ['prefs', 'اللغة والمظهر'], ['security', 'الأمان'], ['data', 'البيانات والنسخ الاحتياطي'], ['archive', 'الأرشيف'], ['about', 'حول التطبيق']];
 const NK = [['sessions', 'الحصص والدروس القادمة'], ['exams', 'الامتحانات القادمة'], ['homework', 'الواجبات المتأخرة'], ['absence', 'الطلاب كثيرو الغياب'], ['dues', 'الاشتراكات المستحقة'], ['decline', 'الطلاب الذين تراجع مستواهم'], ['tasks', 'مهامي']];
 
 export async function render(root, params) {
-  const tab = params[0] || 'profile';
+  const tab = params[0] || (LOCAL ? 'subscription' : 'profile');
+  const TABS = LOCAL ? [['subscription', 'الاشتراك'], ...TABS_ALL] : TABS_ALL;
   const me = state.me = await get('/api/me');
   root.innerHTML = html`${head(t('الإعدادات'))}<div class="tabs">${TABS.map(([k, l]) => html`<a class="${k === tab ? 'on' : ''}" href="#/settings/${k}">${t(l)}</a>`)}</div><div id="tab"></div>`;
   const T = $('#tab', root);
   const saveMe = async patch => { state.me = await put('/api/me', patch, { queue: false }); applyPrefs(state.me); return state.me; };
+
+  if (tab === 'subscription' && LOCAL) {
+    const L = await get('/api/license');
+    const st = { trial: ['فترة تجريبية', 'blue'], active: ['مفعّل', 'green'], expired: ['منتهي', 'red'], clock: ['تاريخ الهاتف غير صحيح', 'red'] }[L.state];
+    const msg = `${t('السلام عليكم، أريد تفعيل اشتراك تطبيق المعلم')}\n${t('الاسم')}: ${me.name}\n${t('الهاتف')}: ${me.phone || ''}\n${t('رقم الجهاز')}: ${L.device}`;
+    T.innerHTML = html`<div class="grid g2 collapse">
+      <div class="card"><h3>${ic('shield')} ${t('حالة الاشتراك')}</h3>
+        <div class="row" style="margin-bottom:10px"><span class="badge ${st[1]}" style="font-size:14px">${t(st[0])}</span></div>
+        <dl class="kv">
+          ${L.state === 'trial' ? html`<dt>${t('تنتهي التجربة')}</dt><dd>${L.trial_end} (${t('باقي {d} يوم', { d: L.days_left })})</dd>` : ''}
+          ${L.state === 'active' ? html`<dt>${t('مفعّل حتى')}</dt><dd>${L.expires} (${t('باقي {d} يوم', { d: L.days_left })})</dd>` : ''}
+          ${L.state === 'expired' ? html`<dt>${t('الحالة')}</dt><dd>${t('عرض البيانات وتصديرها فقط حتى التجديد')}</dd>` : ''}
+          <dt>${t('رقم الجهاز')}</dt><dd><span class="ltr" style="font-size:18px;letter-spacing:1px" id="dev">${L.device}</span></dd></dl>
+        <div class="row section"><button class="btn sec" data-act="copyDev">${ic('copy')} ${t('نسخ رقم الجهاز')}</button>
+          <button class="btn wa" data-act="ask">${ic('wa')} ${t('طلب التفعيل عبر واتساب')}</button></div>
+        <p class="xs muted">${t('أرسل رقم الجهاز لصاحب التطبيق ليرسل لك كود التفعيل. الكود يعمل على هذا الجهاز فقط.')}</p></div>
+      <div class="card"><h3>${ic('check')} ${t('إدخال كود التفعيل')}</h3>
+        <textarea class="input ltr" id="code" rows="4" placeholder="${t('الصق كود التفعيل هنا')}" style="font-size:13px"></textarea>
+        <div class="row section"><button class="btn" data-act="activate">${ic('check')} ${t('تفعيل')}</button></div></div></div>
+      <div class="credit" style="margin-top:16px">Designed by Fawzy Eid · <span class="ltr">0568823265</span></div>`;
+    bindActions(T, {
+      copyDev: () => navigator.clipboard?.writeText(L.device).then(() => toast(t('تم النسخ'), 'ok'), () => {}),
+      ask: () => import('../platform.js').then(p => p.openExternal(`https://wa.me/${L.phone}?text=${encodeURIComponent(msg)}`)),
+      activate: async () => {
+        const code = $('#code', T).value.trim(); if (!code) return toast(t('الصق كود التفعيل أولًا'), 'err');
+        try { const r = await post('/api/license/activate', { code }, { queue: false }); toast(`${t('تم تفعيل الاشتراك حتى')} ${r.expires}`, 'ok'); const a = await import('../app.js'); a.refreshLicense(); reload(); }
+        catch (e) { toast(e.message, 'err'); }
+      },
+    });
+  }
 
   if (tab === 'profile') {
     const F = [{ name: 'name', label: t('اسم المدرس'), req: true }, { name: 'email', label: t('البريد الإلكتروني'), type: 'email', req: true }, { name: 'phone', label: t('رقم الهاتف'), type: 'tel' },
