@@ -48,7 +48,7 @@ jobs:
           name: المعلم – أحدث نسخة
           body: |
             أندرويد: حمّل almoalem.apk وثبّته.
-            آيفون: افتح https://fawzyeid2020-svg.github.io/almoalem/ في Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية».
+            آيفون: افتح https://fawzyeid2020-svg.github.io/Almoalem/ في Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية».
           files: almoalem.apk
           make_latest: true
   pages:
