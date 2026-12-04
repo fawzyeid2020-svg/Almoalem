@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">المعلم</string>
+    <string name="title_activity_main">المعلم</string>
+    <string name="package_name">com.fawzyeid.almoalem</string>
+    <string name="custom_url_scheme">com.fawzyeid.almoalem</string>
+</resources>

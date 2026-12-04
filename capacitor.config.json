@@ -1,0 +1,9 @@
+{
+  "appId": "com.fawzyeid.almoalem",
+  "appName": "المعلم",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "backgroundColor": "#F4F6FB" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_notify", "iconColor": "#1D4ED8" }
+  }
+}

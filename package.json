@@ -1,0 +1,16 @@
+{
+  "name": "almoalem-app",
+  "version": "1.1.0",
+  "private": true,
+  "description": "المعلم – Al Moallem (phone app build). Designed by Fawzy Eid – 0568823265",
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/app-launcher": "^7.0.4",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/local-notifications": "^7.0.7",
+    "@capacitor/share": "^7.0.4"
+  }
+}
